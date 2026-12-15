@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GALAXY PACHINKO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #10121b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #191e30;
+  padding: 20px;
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  border-bottom: 2px solid #c5a34a;
+}
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  background: #20263a;
+}
+
+nav button {
+  flex: 1;
+  min-width: 100px;
+  background: transparent;
+  color: white;
+  border: none;
+  padding: 16px 8px;
+  cursor: pointer;
+}
+
+nav button.active {
+  background: #c5a34a;
+  color: black;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 15px;
+}
+
+.panel {
+  background: #1d2436;
+  border: 1px solid #343d55;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.money {
+  font-size: 28px;
+  color: #e9c66b;
+  font-weight: bold;
+}
+
+.small {
+  color: #aab3c7;
+  font-size: 13px;
+}
+
+h2 {
+  border-bottom: 1px solid #59647d;
+  padding-bottom: 10px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.action {
+  background: #c5a34a;
+  color: black;
+  border: none;
+  border-radius: 7px;
+  padding: 13px 18px;
+  margin: 5px;
+  font-weight: bold;
+}
+
+.action:disabled {
+  background: #555;
+  color: #aaa;
+}
+
+.secondary {
+  background: #34435e;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 12px;
+  margin: 5px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.machine {
+  background: #090d18;
+  border: 3px solid #c5a34a;
+  border-radius: 15px;
+  padding: 12px;
+  text-align: center;
+}
+
+canvas {
+  width: 100%;
+  max-width: 500px;
+  background: #101b32;
+  border-radius: 10px;
+  display: block;
+  margin: auto;
+}
+
+#result {
+  min-height: 45px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #e9c66b;
+  margin: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 10px;
+}
+
+.card {
+  background: #29344d;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #485674;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+input {
+  background: #101827;
+  color: white;
+  border: 1px solid #59647d;
+  padding: 12px;
+  border-radius: 6px;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.log {
+  border-bottom: 1px solid #414b61;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>GALAXY PACHINKO</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">ホーム</button>
+<button onclick="showPage('machine',this)">パチンコ</button>
+<button onclick="showPage('work',this)">仕事</button>
+<button onclick="showPage('bank',this)">銀行</button>
+<button onclick="showPage('shop',this)">ショップ</button>
+<button onclick="showPage('status',this)">ステータス</button>
+</nav>
+
+<div class="container">
+
+<!-- ホーム -->
+
+<section id="home" class="page active">
+
+<div class="panel">
+<h2>プレイヤー情報</h2>
+<div class="money" id="homeMoney">10,000 G</div>
+<p>銀行預金：<span id="homeBank">0</span> G</p>
+<p>現在のランク：<span id="homeRank">BRONZE</span></p>
+<p>総獲得金額：<span id="homeEarned">0</span> G</p>
+</div>
+
+<div class="panel">
+<h2>ゲームセンター</h2>
+<p>GALAXY PACHINKOへようこそ。</p>
+<p>ゲーム内通貨を使用してパチンコを楽しめます。</p>
+<button class="action" onclick="showPage('machine')">パチンコを始める</button>
+</div>
+
+<div class="panel">
+<h2>最新ニュース</h2>
+<div id="news">GALAXY PACHINKOへようこそ。</div>
+</div>
+
+</section>
+
+<!-- パチンコ -->
+
+<section id="machine" class="page">
+
+<div class="panel">
+<h2>台選択</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>通常台</h3>
+<p>当選確率：10%</p>
+<p>最大配当：10,000 G</p>
+<button class="action" onclick="selectMachine('normal')">選択</button>
+</div>
+
+<div class="card">
+<h3>高確率台</h3>
+<p>当選確率：25%</p>
+<p>最大配当：5,000 G</p>
+<button class="action" onclick="selectMachine('high')">選択</button>
+</div>
+
+<div class="card">
+<h3>高配当台</h3>
+<p>当選確率：5%</p>
+<p>最大配当：30,000 G</p>
+<button class="action" onclick="selectMachine('jackpot')">選択</button>
+</div>
+
+</div>
+</div>
+
+<div class="panel machine">
+
+<h2 id="machineName">通常台</h2>
+
+<p>プレイ料金：500 G</p>
+
+<canvas id="gameCanvas" width="400" height="430"></canvas>
+
+<div id="result">READY</div>
+
+<button class="action" id="playButton" onclick="playGame()">
+START
+</button>
+
+</div>
+
+</section>
+
+<!-- 仕事 -->
+
+<section id="work" class="page">
+
+<div class="panel">
+<h2>仕事センター</h2>
+<p>ゲーム内通貨がなくなった場合、仕事をして稼ぐことができます。</p>
+
+<div class="grid">
+
+<div class="card">
+<h3>アルバイト</h3>
+<p>報酬：1,000 G</p>
+<button class="action" onclick="work('part')">働く</button>
+</div>
+
+<div class="card">
+<h3>配達員</h3>
+<p>報酬：2,000 G</p>
+<button class="action" onclick="work('delivery')">働く</button>
+</div>
+
+<div class="card">
+<h3>特別ミッション</h3>
+<p>報酬：5,000 G</p>
+<button class="action" onclick="work('special')">挑戦</button>
+</div>
+
+</div>
+
+<p id="workMessage"></p>
+</div>
+
+</section>
+
+<!-- 銀行 -->
+
+<section id="bank" class="page">
+
+<div class="panel">
+<h2>GALAXY BANK</h2>
+
+<p>手持ち：<span id="bankMoney">0</span> G</p>
+<p>預金：<span id="bankBalance">0</span> G</p>
+
+<h3>預け入れ</h3>
+<input type="number" id="depositAmount" placeholder="金額を入力">
+<button class="action" onclick="deposit()">預ける</button>
+
+<h3>引き出し</h3>
+<input type="number" id="withdrawAmount" placeholder="金額を入力">
+<button class="action" onclick="withdraw()">引き出す</button>
+
+<p id="bankMessage"></p>
+</div>
+
+</section>
+
+<!-- ショップ -->
+
+<section id="shop" class="page">
+
+<div class="panel">
+<h2>GALAXY SHOP</h2>
+<p>所持金：<span id="shopMoney">0</span> G</p>
+
+<div class="grid" id="shopItems"></div>
+
+<h3>購入済みアイテム</h3>
+<div id="inventory">まだアイテムはありません。</div>
+
+</div>
+
+</section>
+
+<!-- ステータス -->
+
+<section id="status" class="page">
+
+<div class="panel">
+<h2>プレイヤーステータス</h2>
+
+<p>ランク：<span id="rank">BRONZE</span></p>
+<p>所持金：<span id="statusMoney">0</span> G</p>
+<p>銀行預金：<span id="statusBank">0</span> G</p>
+<p>総獲得金額：<span id="earned">0</span> G</p>
+<p>総プレイ回数：<span id="plays">0</span></p>
+<p>大当たり回数：<span id="wins">0</span></p>
+<p>仕事完了回数：<span id="jobs">0</span></p>
+<p>購入アイテム数：<span id="items">0</span></p>
+</div>
+
+<div class="panel">
+<h2>プレイ履歴</h2>
+<div id="history">履歴はありません。</div>
+</div>
+
+</section>
+
+</div>
+
+<footer>
+GALAXY PACHINKO<br>
+VIRTUAL CURRENCY SYSTEM
+</footer>
+
+<script>
+
+// =====================
+// データ
+// =====================
+
+let data = JSON.parse(
+localStorage.getItem("galaxyData")
+) || {
+money:10000,
+bank:0,
+earned:0,
+plays:0,
+wins:0,
+jobs:0,
+history:[],
+inventory:[],
+lastWork:{}
+};
+
+let machine = "normal";
+let busy = false;
+
+const machines = {
+normal:{
+name:"通常台",
+cost:500,
+prob:0.10,
+reward:10000
+},
+high:{
+name:"高確率台",
+cost:500,
+prob:0.25,
+reward:5000
+},
+jackpot:{
+name:"高配当台",
+cost:1000,
+prob:0.05,
+reward:30000
+}
+};
+
+const items = [
+{name:"ゴールド会員証",price:3000},
+{name:"特別称号",price:5000},
+{name:"プレミアム背景",price:8000},
+{name:"VIP会員証",price:15000},
+{name:"ダイヤモンド会員証",price:30000}
+];
+
+// =====================
+// 保存
+// =====================
+
+function save(){
+localStorage.setItem(
+"galaxyData",
+JSON.stringify(data)
+);
+update();
+}
+
+function moneyText(n){
+return Math.floor(n).toLocaleString("ja-JP");
+}
+
+// =====================
+// ランク
+// =====================
+
+function getRank(){
+let total=data.earned+data.money+data.bank;
+
+if(total>=1000000)return "DIAMOND";
+if(total>=500000)return "PLATINUM";
+if(total>=200000)return "GOLD";
+if(total>=50000)return "SILVER";
+
+return "BRONZE";
+}
+
+// =====================
+// 画面更新
+// =====================
+
+function update(){
+
+let rank=getRank();
+
+document.getElementById("homeMoney").textContent=
+moneyText(data.money)+" G";
+
+document.getElementById("homeBank").textContent=
+moneyText(data.bank);
+
+document.getElementById("homeRank").textContent=rank;
+
+document.getElementById("homeEarned").textContent=
+moneyText(data.earned);
+
+document.getElementById("bankMoney").textContent=
+moneyText(data.money);
+
+document.getElementById("bankBalance").textContent=
+moneyText(data.bank);
+
+document.getElementById("shopMoney").textContent=
+moneyText(data.money);
+
+document.getElementById("statusMoney").textContent=
+moneyText(data.money);
+
+document.getElementById("statusBank").textContent=
+moneyText(data.bank);
+
+document.getElementById("earned").textContent=
+moneyText(data.earned);
+
+document.getElementById("plays").textContent=data.plays;
+document.getElementById("wins").textContent=data.wins;
+document.getElementById("jobs").textContent=data.jobs;
+document.getElementById("items").textContent=data.inventory.length;
+
+document.getElementById("rank").textContent=rank;
+
+document.getElementById("inventory").textContent=
+data.inventory.length
+?data.inventory.join(" / ")
+:"まだアイテムはありません。";
+
+renderHistory();
+renderShop();
+
+}
+
+// =====================
+// ページ切り替え
+// =====================
+
+function showPage(id,button){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll("nav button").forEach(b=>{
+b.classList.remove("active");
+});
+
+if(button)button.classList.add("active");
+
+update();
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+button.addEventListener("click",()=>{
+let id=button.getAttribute("onclick").match(/'([^']+)'/)[1];
+showPage(id,button);
+});
+});
+
+// =====================
+// 台選択
+// =====================
+
+function selectMachine(type){
+
+if(busy)return;
+
+machine=type;
+
+document.getElementById("machineName").textContent=
+machines[type].name;
+
+document.getElementById("result").textContent="READY";
+}
+
+// =====================
+// 玉のアニメーション
+// =====================
+
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+let balls=[];
+let animationRunning=false;
+
+function drawMachine(){
+
+ctx.clearRect(0,0,400,430);
+
+ctx.strokeStyle="#60769c";
+ctx.lineWidth=2;
+
+for(let x=35;x<390;x+=55){
+for(let y=80;y<330;y+=55){
+ctx.beginPath();
+ctx.arc(x,y,4,0,Math.PI*2);
+ctx.stroke();
+}
+}
+
+ctx.fillStyle="#c5a34a";
+
+for(let x=30;x<400;x+=85){
+ctx.fillRect(x,365,55,25);
+}
+
+balls.forEach(ball=>{
+
+ctx.beginPath();
+ctx.arc(ball.x,ball.y,6,0,Math.PI*2);
+ctx.fillStyle="#f1d77a";
+ctx.fill();
+
+});
+
+}
+
+function animateBall(callback){
+
+let ball={
+x:200,
+y:10,
+vx:(Math.random()-0.5)*5,
+vy:2
+};
+
+balls=[ball];
+
+let frame=0;
+
+function move(){
+
+frame++;
+
+ball.x+=ball.vx;
+ball.y+=ball.vy;
+
+ball.vy+=0.12;
+
+if(ball.x<10||ball.x>390){
+ball.vx*=-1;
+}
+
+if(ball.y>345){
+ball.y=345;
+ball.vy=-Math.random()*5;
+ball.vx+=(Math.random()-0.5)*3;
+}
+
+drawMachine();
+
+if(frame<100){
+requestAnimationFrame(move);
+}else{
+balls=[];
+drawMachine();
+callback();
+}
+
+}
+
+move();
+}
+
+drawMachine();
+
+// =====================
+// パチンコ
+// =====================
+
+function playGame(){
+
+if(busy)return;
+
+let m=machines[machine];
+
+if(data.money<m.cost){
+document.getElementById("result").textContent=
+"所持金が足りません";
+return;
+}
+
+busy=true;
+
+document.getElementById("playButton").disabled=true;
+
+data.money-=m.cost;
+data.plays++;
+
+document.getElementById("result").textContent=
+"抽選中...";
+
+save();
+
+animateBall(()=>{
+
+let result=Math.random();
+let reward=0;
+let message="はずれ";
+
+if(result<m.prob*0.15){
+reward=m.reward;
+message="大当たり";
+data.wins++;
+}else if(result<m.prob){
+reward=Math.floor(m.reward*0.3);
+message="中当たり";
+}
+
+data.money+=reward;
+data.earned+=reward;
+
+data.history.unshift({
+name:m.name,
+reward:reward,
+message:message,
+date:new Date().toLocaleString("ja-JP")
+});
+
+data.history=data.history.slice(0,30);
+
+document.getElementById("result").textContent=
+message+"  "+moneyText(reward)+" G";
+
+document.getElementById("playButton").disabled=false;
+
+busy=false;
+
+save();
+
+});
+
+}
+
+// =====================
+// 仕事
+// =====================
+
+const jobs={
+part:{name:"アルバイト",reward:1000},
+delivery:{name:"配達員",reward:2000},
+special:{name:"特別ミッション",reward:5000}
+};
+
+function work(type){
+
+let job=jobs[type];
+let now=Date.now();
+
+if(data.lastWork[type]&&
+now-data.lastWork[type]<10000){
+
+document.getElementById("workMessage").textContent=
+"この仕事は10秒後に再挑戦できます。";
+
+return;
+}
+
+data.lastWork[type]=now;
+
+data.money+=job.reward;
+data.earned+=job.reward;
+data.jobs++;
+
+document.getElementById("workMessage").textContent=
+job.name+"完了！ "+moneyText(job.reward)+" Gを獲得しました。";
+
+document.getElementById("news").textContent=
+job.name+"を完了しました。";
+
+save();
+
+}
+
+// =====================
+// 銀行
+// =====================
+
+function deposit(){
+
+let amount=Number(
+document.getElementById("depositAmount").value
+);
+
+if(!Number.isSafeInteger(amount)||amount<=0||
+amount>data.money){
+
+document.getElementById("bankMessage").textContent=
+"金額を確認してください。";
+
+return;
+}
+
+data.money-=amount;
+data.bank+=amount;
+
+document.getElementById("bankMessage").textContent=
+moneyText(amount)+" Gを預けました。";
+
+save();
+}
+
+function withdraw(){
+
+let amount=Number(
+document.getElementById("withdrawAmount").value
+);
+
+if(!Number.isSafeInteger(amount)||amount<=0||
+amount>data.bank){
+
+document.getElementById("bankMessage").textContent=
+"金額を確認してください。";
+
+return;
+}
+
+data.bank-=amount;
+data.money+=amount;
+
+document.getElementById("bankMessage").textContent=
+moneyText(amount)+" Gを引き出しました。";
+
+save();
+}
+
+// =====================
+// ショップ
+// =====================
+
+function renderShop(){
+
+let html="";
+
+items.forEach(item=>{
+
+let owned=data.inventory.includes(item.name);
+
+html+=`
+<div class="card">
+<h3>${item.name}</h3>
+<p>価格：${moneyText(item.price)} G</p>
+<button class="action"
+onclick="buyItem('${item.name}')"
+${owned?"disabled":""}>
+${owned?"購入済み":"購入する"}
+</button>
+</div>
+`;
+
+});
+
+document.getElementById("shopItems").innerHTML=html;
+}
+
+function buyItem(name){
+
+let item=items.find(i=>i.name===name);
+
+if(!item||data.inventory.includes(name))return;
+
+if(data.money<item.price){
+alert("所持金が足りません。");
+return;
+}
+
+data.money-=item.price;
+data.inventory.push(name);
+
+save();
+
+}
+
+// =====================
+// 履歴
+// =====================
+
+function renderHistory(){
+
+let html="";
+
+data.history.forEach(h=>{
+
+html+=`
+<div class="log">
+${h.date}<br>
+${h.name}：${h.message}<br>
+獲得：${moneyText(h.reward)} G
+</div>
+`;
+
+});
+
+document.getElementById("history").innerHTML=
+html||"履歴はありません。";
+
+}
+
+// =====================
+// 初期化
+// =====================
+
+update();
+
+</script>
+
+</body>
+</html>
