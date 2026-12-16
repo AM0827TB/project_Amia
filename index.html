@@ -2,893 +2,706 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GALAXY PACHINKO</title>
-
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b16;color:#f4f4f4;
+ font-family:Arial,"Noto Sans JP",sans-serif
 }
-
-body {
-  margin: 0;
-  background: #10121b;
-  color: white;
-  font-family: Arial, sans-serif;
+header{
+ background:#111a30;padding:16px;text-align:center;
+ border-bottom:2px solid #d6ae48
 }
-
-header {
-  background: #191e30;
-  padding: 20px;
-  text-align: center;
-  font-size: 27px;
-  font-weight: bold;
-  letter-spacing: 3px;
-  border-bottom: 2px solid #c5a34a;
+h1{margin:0;color:#f4cf69;letter-spacing:3px;font-size:25px}
+header p{margin:6px 0 0;color:#aebbd3;font-size:12px}
+nav{
+ display:flex;overflow-x:auto;gap:7px;padding:10px;
+ background:#0d1425;position:sticky;top:0;z-index:5
 }
-
-nav {
-  display: flex;
-  overflow-x: auto;
-  background: #20263a;
+button{
+ border:1px solid #53617d;background:#202c45;color:white;
+ padding:11px 14px;border-radius:8px;font-size:14px;
+ cursor:pointer
 }
-
-nav button {
-  flex: 1;
-  min-width: 100px;
-  background: transparent;
-  color: white;
-  border: none;
-  padding: 16px 8px;
-  cursor: pointer;
+button:disabled{opacity:.4;cursor:not-allowed}
+nav button{white-space:nowrap}
+button.active,.primary{
+ background:#b68b31;color:#111;border-color:#f4cf69;font-weight:bold
 }
-
-nav button.active {
-  background: #c5a34a;
-  color: black;
+main{max-width:850px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:#121c31;border:1px solid #34425e;
+ border-radius:12px;padding:16px;margin-bottom:14px
 }
-
-.container {
-  max-width: 850px;
-  margin: auto;
-  padding: 15px;
+h2{color:#f4cf69;margin-top:0}
+h3{color:#d9e2f5}
+.money{font-size:27px;color:#f4cf69;font-weight:bold}
+.muted{color:#9eabc2;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{
+ background:#1b2942;padding:13px;border-radius:9px
 }
-
-.panel {
-  background: #1d2436;
-  border: 1px solid #343d55;
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 16px;
+.stat strong{display:block;font-size:20px;color:#f4cf69;margin-top:5px}
+input,select{
+ background:#080f20;color:white;border:1px solid #53617d;
+ padding:11px;border-radius:7px;font-size:16px;max-width:100%
 }
-
-.money {
-  font-size: 28px;
-  color: #e9c66b;
-  font-weight: bold;
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#gameCanvas{
+ display:block;width:100%;max-width:360px;height:auto;
+ background:#080f20;border:2px solid #d6ae48;border-radius:8px;
+ margin:12px auto
 }
-
-.small {
-  color: #aab3c7;
-  font-size: 13px;
+.reels{display:flex;justify-content:center;gap:10px;margin:20px 0}
+.reel{
+ width:85px;height:85px;background:#f3f0df;color:#10182a;
+ border:4px solid #b68b31;border-radius:10px;
+ display:grid;place-items:center;font-size:22px;font-weight:bold
 }
-
-h2 {
-  border-bottom: 1px solid #59647d;
-  padding-bottom: 10px;
+.reel-buttons{display:flex;justify-content:center;gap:10px}
+.reel-buttons button{width:85px}
+.history{
+ border-bottom:1px solid #34425e;padding:9px 0;font-size:13px
 }
-
-button {
-  cursor: pointer;
-}
-
-.action {
-  background: #c5a34a;
-  color: black;
-  border: none;
-  border-radius: 7px;
-  padding: 13px 18px;
-  margin: 5px;
-  font-weight: bold;
-}
-
-.action:disabled {
-  background: #555;
-  color: #aaa;
-}
-
-.secondary {
-  background: #34435e;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  padding: 12px;
-  margin: 5px;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.machine {
-  background: #090d18;
-  border: 3px solid #c5a34a;
-  border-radius: 15px;
-  padding: 12px;
-  text-align: center;
-}
-
-canvas {
-  width: 100%;
-  max-width: 500px;
-  background: #101b32;
-  border-radius: 10px;
-  display: block;
-  margin: auto;
-}
-
-#result {
-  min-height: 45px;
-  font-size: 23px;
-  font-weight: bold;
-  color: #e9c66b;
-  margin: 15px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
-  gap: 10px;
-}
-
-.card {
-  background: #29344d;
-  padding: 15px;
-  border-radius: 10px;
-  border: 1px solid #485674;
-}
-
-.card h3 {
-  margin-top: 0;
-}
-
-input {
-  background: #101827;
-  color: white;
-  border: 1px solid #59647d;
-  padding: 12px;
-  border-radius: 6px;
-  width: 100%;
-  margin: 8px 0;
-}
-
-.log {
-  border-bottom: 1px solid #414b61;
-  padding: 10px 0;
-  font-size: 14px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
+.notice{color:#b7c8e7;font-size:13px;line-height:1.7}
+.result{font-size:18px;color:#f4cf69;min-height:28px}
+footer{text-align:center;color:#71809d;padding:25px;font-size:12px}
+@media(max-width:450px){
+ main{padding:10px}
+ .card{padding:13px}
 }
 </style>
 </head>
-
 <body>
 
-<header>GALAXY PACHINKO</header>
+<header>
+ <h1>GALAXY PACHINKO</h1>
+ <p>YOUR GALAXY ADVENTURE</p>
+</header>
 
 <nav>
-<button class="active" onclick="showPage('home',this)">ホーム</button>
-<button onclick="showPage('machine',this)">パチンコ</button>
-<button onclick="showPage('work',this)">仕事</button>
-<button onclick="showPage('bank',this)">銀行</button>
-<button onclick="showPage('shop',this)">ショップ</button>
-<button onclick="showPage('status',this)">ステータス</button>
+ <button class="active" data-page="home">ホーム</button>
+ <button data-page="pachinko">パチンコ</button>
+ <button data-page="slot">スロット</button>
+ <button data-page="work">仕事</button>
+ <button data-page="bank">銀行</button>
+ <button data-page="shop">ショップ</button>
+ <button data-page="status">ステータス</button>
 </nav>
 
-<div class="container">
-
-<!-- ホーム -->
+<main>
 
 <section id="home" class="page active">
-
-<div class="panel">
-<h2>プレイヤー情報</h2>
-<div class="money" id="homeMoney">10,000 G</div>
-<p>銀行預金：<span id="homeBank">0</span> G</p>
-<p>現在のランク：<span id="homeRank">BRONZE</span></p>
-<p>総獲得金額：<span id="homeEarned">0</span> G</p>
-</div>
-
-<div class="panel">
-<h2>ゲームセンター</h2>
-<p>GALAXY PACHINKOへようこそ。</p>
-<p>ゲーム内通貨を使用してパチンコを楽しめます。</p>
-<button class="action" onclick="showPage('machine')">パチンコを始める</button>
-</div>
-
-<div class="panel">
-<h2>最新ニュース</h2>
-<div id="news">GALAXY PACHINKOへようこそ。</div>
-</div>
-
+ <div class="card">
+  <h2>GALAXYへようこそ</h2>
+  <p>ゲームをプレイしてGを集め、ランクを上げよう。</p>
+  <p>所持金</p>
+  <div class="money" id="homeMoney">0 G</div>
+  <p class="muted">銀行預金：<span id="homeBank">0</span> G</p>
+ </div>
+ <div class="grid">
+  <div class="stat">現在のランク<strong id="homeRank">BEGINNER</strong></div>
+  <div class="stat">総獲得G<strong id="homeEarned">0 G</strong></div>
+  <div class="stat">プレイ回数<strong id="homePlays">0 回</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>ゲームメニュー</h3>
+  <p>パチンコやスロットでGを集めよう。</p>
+  <p>仕事をすると確実にGを獲得できる。</p>
+  <p class="notice">このゲームのGは架空のゲーム内通貨です。実際のお金は使用しません。</p>
+ </div>
 </section>
 
-<!-- パチンコ -->
-
-<section id="machine" class="page">
-
-<div class="panel">
-<h2>台選択</h2>
-
-<div class="grid">
-
-<div class="card">
-<h3>通常台</h3>
-<p>当選確率：10%</p>
-<p>最大配当：10,000 G</p>
-<button class="action" onclick="selectMachine('normal')">選択</button>
-</div>
-
-<div class="card">
-<h3>高確率台</h3>
-<p>当選確率：25%</p>
-<p>最大配当：5,000 G</p>
-<button class="action" onclick="selectMachine('high')">選択</button>
-</div>
-
-<div class="card">
-<h3>高配当台</h3>
-<p>当選確率：5%</p>
-<p>最大配当：30,000 G</p>
-<button class="action" onclick="selectMachine('jackpot')">選択</button>
-</div>
-
-</div>
-</div>
-
-<div class="panel machine">
-
-<h2 id="machineName">通常台</h2>
-
-<p>プレイ料金：500 G</p>
-
-<canvas id="gameCanvas" width="400" height="430"></canvas>
-
-<div id="result">READY</div>
-
-<button class="action" id="playButton" onclick="playGame()">
-START
-</button>
-
-</div>
-
+<section id="pachinko" class="page">
+ <div class="card">
+  <h2>パチンコ</h2>
+  <p>台を選んで玉を発射しよう。</p>
+  <div class="row">
+   <select id="machine">
+    <option value="normal">通常台（500G）</option>
+    <option value="high">高確率台（800G）</option>
+    <option value="premium">高配当台（1,200G）</option>
+   </select>
+  </div>
+  <div class="grid">
+   <div class="stat">所持金<strong id="pMoney">0 G</strong></div>
+   <div class="stat">玉の料金<strong id="pCost">500 G</strong></div>
+  </div>
+  <canvas id="gameCanvas" width="360" height="460"></canvas>
+  <div class="row" style="justify-content:center">
+   <button class="primary" id="launch">玉を発射する</button>
+  </div>
+  <div class="result" id="pResult"></div>
+  <p class="notice">玉は釘に当たりながら落下します。下のポケットに入ると払い出しがあります。</p>
+ </div>
 </section>
 
-<!-- 仕事 -->
+<section id="slot" class="page">
+ <div class="card">
+  <h2>スロットマシン</h2>
+  <p>1回100G。3つのリールを止めて絵柄をそろえよう。</p>
+  <div class="money" id="sMoney">0 G</div>
+  <div class="reels">
+   <div class="reel" id="reel0">?</div>
+   <div class="reel" id="reel1">?</div>
+   <div class="reel" id="reel2">?</div>
+  </div>
+  <div class="reel-buttons">
+   <button id="stop0" disabled>STOP 1</button>
+   <button id="stop1" disabled>STOP 2</button>
+   <button id="stop2" disabled>STOP 3</button>
+  </div>
+  <div class="row" style="justify-content:center">
+   <button class="primary" id="spin">スロット開始（100G）</button>
+  </div>
+  <div class="result" id="sResult"></div>
+  <p class="notice">777：10,000G / STAR：3,000G / BELL：1,500G / CHERRY：1,000G / 2つ一致：300G</p>
+ </div>
+</section>
 
 <section id="work" class="page">
-
-<div class="panel">
-<h2>仕事センター</h2>
-<p>ゲーム内通貨がなくなった場合、仕事をして稼ぐことができます。</p>
-
-<div class="grid">
-
-<div class="card">
-<h3>アルバイト</h3>
-<p>報酬：1,000 G</p>
-<button class="action" onclick="work('part')">働く</button>
-</div>
-
-<div class="card">
-<h3>配達員</h3>
-<p>報酬：2,000 G</p>
-<button class="action" onclick="work('delivery')">働く</button>
-</div>
-
-<div class="card">
-<h3>特別ミッション</h3>
-<p>報酬：5,000 G</p>
-<button class="action" onclick="work('special')">挑戦</button>
-</div>
-
-</div>
-
-<p id="workMessage"></p>
-</div>
-
+ <div class="card">
+  <h2>仕事</h2>
+  <p>仕事をしてGを獲得しよう。</p>
+  <div class="money" id="wMoney">0 G</div>
+  <div class="card">
+   <h3>アルバイト</h3>
+   <p>報酬：1,000G</p>
+   <button onclick="doWork('part')">アルバイトをする</button>
+  </div>
+  <div class="card">
+   <h3>配達</h3>
+   <p>報酬：2,000G</p>
+   <button onclick="doWork('delivery')">配達をする</button>
+  </div>
+  <div class="card">
+   <h3>特別ミッション</h3>
+   <p>報酬：5,000G</p>
+   <button onclick="doWork('special')">ミッションに挑戦</button>
+  </div>
+  <p class="notice">仕事には短い待ち時間があります。</p>
+ </div>
 </section>
-
-<!-- 銀行 -->
 
 <section id="bank" class="page">
-
-<div class="panel">
-<h2>GALAXY BANK</h2>
-
-<p>手持ち：<span id="bankMoney">0</span> G</p>
-<p>預金：<span id="bankBalance">0</span> G</p>
-
-<h3>預け入れ</h3>
-<input type="number" id="depositAmount" placeholder="金額を入力">
-<button class="action" onclick="deposit()">預ける</button>
-
-<h3>引き出し</h3>
-<input type="number" id="withdrawAmount" placeholder="金額を入力">
-<button class="action" onclick="withdraw()">引き出す</button>
-
-<p id="bankMessage"></p>
-</div>
-
+ <div class="card">
+  <h2>GALAXY BANK</h2>
+  <p>所持金：<strong id="bMoney">0 G</strong></p>
+  <p>預金額：<strong id="bBank">0 G</strong></p>
+  <div class="row">
+   <input type="number" id="bankAmount" min="1" step="1" placeholder="金額を入力">
+  </div>
+  <div class="row">
+   <button class="primary" onclick="bankAction('deposit')">預け入れ</button>
+   <button onclick="bankAction('withdraw')">引き出し</button>
+  </div>
+  <div class="result" id="bResult"></div>
+ </div>
 </section>
-
-<!-- ショップ -->
 
 <section id="shop" class="page">
-
-<div class="panel">
-<h2>GALAXY SHOP</h2>
-<p>所持金：<span id="shopMoney">0</span> G</p>
-
-<div class="grid" id="shopItems"></div>
-
-<h3>購入済みアイテム</h3>
-<div id="inventory">まだアイテムはありません。</div>
-
-</div>
-
+ <div class="card">
+  <h2>GALAXY SHOP</h2>
+  <p>所持金：<strong id="shopMoney">0 G</strong></p>
+  <div id="shopItems"></div>
+ </div>
 </section>
-
-<!-- ステータス -->
 
 <section id="status" class="page">
-
-<div class="panel">
-<h2>プレイヤーステータス</h2>
-
-<p>ランク：<span id="rank">BRONZE</span></p>
-<p>所持金：<span id="statusMoney">0</span> G</p>
-<p>銀行預金：<span id="statusBank">0</span> G</p>
-<p>総獲得金額：<span id="earned">0</span> G</p>
-<p>総プレイ回数：<span id="plays">0</span></p>
-<p>大当たり回数：<span id="wins">0</span></p>
-<p>仕事完了回数：<span id="jobs">0</span></p>
-<p>購入アイテム数：<span id="items">0</span></p>
-</div>
-
-<div class="panel">
-<h2>プレイ履歴</h2>
-<div id="history">履歴はありません。</div>
-</div>
-
+ <div class="card">
+  <h2>ステータス</h2>
+  <div class="grid">
+   <div class="stat">所持金<strong id="stMoney">0 G</strong></div>
+   <div class="stat">銀行預金<strong id="stBank">0 G</strong></div>
+   <div class="stat">総資産<strong id="stAssets">0 G</strong></div>
+   <div class="stat">総獲得G<strong id="stEarned">0 G</strong></div>
+   <div class="stat">プレイ回数<strong id="stPlays">0 回</strong></div>
+   <div class="stat">ランク<strong id="stRank">BEGINNER</strong></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>プレイ履歴</h3>
+  <div id="history"></div>
+ </div>
+ <div class="card">
+  <h3>セーブデータ</h3>
+  <p class="notice">ゲームのデータはこのブラウザに自動保存されます。</p>
+  <button onclick="resetGame()">データを初期化する</button>
+ </div>
 </section>
 
-</div>
-
-<footer>
-GALAXY PACHINKO<br>
-VIRTUAL CURRENCY SYSTEM
-</footer>
+</main>
+<footer>GALAXY PACHINKO | VIRTUAL GAME CURRENCY</footer>
 
 <script>
+const SAVE_KEY="galaxyPachinkoSaveV2";
 
-// =====================
-// データ
-// =====================
-
-let data = JSON.parse(
-localStorage.getItem("galaxyData")
-) || {
-money:10000,
-bank:0,
-earned:0,
-plays:0,
-wins:0,
-jobs:0,
-history:[],
-inventory:[],
-lastWork:{}
+const defaultData={
+ money:10000,
+ bank:0,
+ earned:0,
+ plays:0,
+ history:[],
+ items:[],
+ workTimes:{}
 };
 
-let machine = "normal";
-let busy = false;
-
-const machines = {
-normal:{
-name:"通常台",
-cost:500,
-prob:0.10,
-reward:10000
-},
-high:{
-name:"高確率台",
-cost:500,
-prob:0.25,
-reward:5000
-},
-jackpot:{
-name:"高配当台",
-cost:1000,
-prob:0.05,
-reward:30000
+let data;
+try{
+ const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
+ data=saved?{...defaultData,...saved}: {...defaultData};
+}catch(e){
+ data={...defaultData};
 }
-};
-
-const items = [
-{name:"ゴールド会員証",price:3000},
-{name:"特別称号",price:5000},
-{name:"プレミアム背景",price:8000},
-{name:"VIP会員証",price:15000},
-{name:"ダイヤモンド会員証",price:30000}
-];
-
-// =====================
-// 保存
-// =====================
 
 function save(){
-localStorage.setItem(
-"galaxyData",
-JSON.stringify(data)
-);
-update();
+ localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ updateUI();
 }
 
-function moneyText(n){
-return Math.floor(n).toLocaleString("ja-JP");
+function addMoney(amount){
+ data.money+=amount;
+ if(amount>0)data.earned+=amount;
 }
 
-// =====================
-// ランク
-// =====================
-
-function getRank(){
-let total=data.earned+data.money+data.bank;
-
-if(total>=1000000)return "DIAMOND";
-if(total>=500000)return "PLATINUM";
-if(total>=200000)return "GOLD";
-if(total>=50000)return "SILVER";
-
-return "BRONZE";
+function record(message){
+ data.history.unshift({
+  message,
+  date:new Date().toLocaleString("ja-JP")
+ });
+ data.history=data.history.slice(0,40);
 }
 
-// =====================
-// 画面更新
-// =====================
-
-function update(){
-
-let rank=getRank();
-
-document.getElementById("homeMoney").textContent=
-moneyText(data.money)+" G";
-
-document.getElementById("homeBank").textContent=
-moneyText(data.bank);
-
-document.getElementById("homeRank").textContent=rank;
-
-document.getElementById("homeEarned").textContent=
-moneyText(data.earned);
-
-document.getElementById("bankMoney").textContent=
-moneyText(data.money);
-
-document.getElementById("bankBalance").textContent=
-moneyText(data.bank);
-
-document.getElementById("shopMoney").textContent=
-moneyText(data.money);
-
-document.getElementById("statusMoney").textContent=
-moneyText(data.money);
-
-document.getElementById("statusBank").textContent=
-moneyText(data.bank);
-
-document.getElementById("earned").textContent=
-moneyText(data.earned);
-
-document.getElementById("plays").textContent=data.plays;
-document.getElementById("wins").textContent=data.wins;
-document.getElementById("jobs").textContent=data.jobs;
-document.getElementById("items").textContent=data.inventory.length;
-
-document.getElementById("rank").textContent=rank;
-
-document.getElementById("inventory").textContent=
-data.inventory.length
-?data.inventory.join(" / ")
-:"まだアイテムはありません。";
-
-renderHistory();
-renderShop();
-
+function rank(){
+ const total=data.money+data.bank;
+ if(total>=1000000)return "GALAXY MASTER";
+ if(total>=500000)return "DIAMOND";
+ if(total>=200000)return "PLATINUM";
+ if(total>=100000)return "GOLD";
+ if(total>=50000)return "SILVER";
+ if(total>=20000)return "BRONZE";
+ return "BEGINNER";
 }
 
-// =====================
-// ページ切り替え
-// =====================
+function updateUI(){
+ const ids={
+  homeMoney:data.money,
+  homeBank:data.bank,
+  homeRank:rank(),
+  homeEarned:data.earned+" G",
+  homePlays:data.plays+" 回",
+  pMoney:data.money+" G",
+  sMoney:data.money+" G",
+  wMoney:data.money+" G",
+  bMoney:data.money+" G",
+  bBank:data.bank+" G",
+  shopMoney:data.money+" G",
+  stMoney:data.money+" G",
+  stBank:data.bank+" G",
+  stAssets:(data.money+data.bank)+" G",
+  stEarned:data.earned+" G",
+  stPlays:data.plays+" 回",
+  stRank:rank()
+ };
+ for(const [id,value] of Object.entries(ids)){
+  const el=document.getElementById(id);
+  if(el)el.textContent=value;
+ }
+ renderHistory();
+ renderShop();
+}
 
-function showPage(id,button){
-
-document.querySelectorAll(".page").forEach(p=>{
-p.classList.remove("active");
-});
-
-document.getElementById(id).classList.add("active");
-
-document.querySelectorAll("nav button").forEach(b=>{
-b.classList.remove("active");
-});
-
-if(button)button.classList.add("active");
-
-update();
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(name).classList.add("active");
+ document.querySelector(`[data-page="${name}"]`).classList.add("active");
+ updateUI();
 }
 
 document.querySelectorAll("nav button").forEach(button=>{
-button.addEventListener("click",()=>{
-let id=button.getAttribute("onclick").match(/'([^']+)'/)[1];
-showPage(id,button);
-});
+ button.addEventListener("click",()=>showPage(button.dataset.page));
 });
 
-// =====================
-// 台選択
-// =====================
-
-function selectMachine(type){
-
-if(busy)return;
-
-machine=type;
-
-document.getElementById("machineName").textContent=
-machines[type].name;
-
-document.getElementById("result").textContent="READY";
+function renderHistory(){
+ const box=document.getElementById("history");
+ if(!box)return;
+ box.innerHTML="";
+ if(data.history.length===0){
+  box.textContent="まだ履歴はありません。";
+  return;
+ }
+ data.history.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="history";
+  div.textContent=item.date+" - "+item.message;
+  box.appendChild(div);
+ });
 }
 
-// =====================
-// 玉のアニメーション
-// =====================
+/* 仕事 */
+
+const workSettings={
+ part:{reward:1000,wait:10000,label:"アルバイト"},
+ delivery:{reward:2000,wait:15000,label:"配達"},
+ special:{reward:5000,wait:30000,label:"特別ミッション"}
+};
+
+function doWork(type){
+ const job=workSettings[type];
+ const now=Date.now();
+ const last=data.workTimes[type]||0;
+ if(now-last<job.wait){
+  alert("まだ仕事を受けられません。少し待ってください。");
+  return;
+ }
+ data.workTimes[type]=now;
+ addMoney(job.reward);
+ data.plays++;
+ record(job.label+"で"+job.reward+"G獲得");
+ save();
+}
+
+/* 銀行 */
+
+function bankAction(type){
+ const input=document.getElementById("bankAmount");
+ const amount=Number(input.value);
+ const result=document.getElementById("bResult");
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  result.textContent="正しい金額を入力してください。";
+  return;
+ }
+ if(type==="deposit"){
+  if(amount>data.money){
+   result.textContent="所持金が足りません。";
+   return;
+  }
+  data.money-=amount;
+  data.bank+=amount;
+  record(amount+"Gを銀行に預け入れ");
+ }else{
+  if(amount>data.bank){
+   result.textContent="預金が足りません。";
+   return;
+  }
+  data.bank-=amount;
+  data.money+=amount;
+  record(amount+"Gを銀行から引き出し");
+ }
+ input.value="";
+ result.textContent="手続きが完了しました。";
+ save();
+}
+
+/* ショップ */
+
+const items=[
+ {id:"ticket",name:"ラッキーチケット",price:3000,description:"コレクションアイテム"},
+ {id:"badge",name:"GALAXYバッジ",price:8000,description:"特別なバッジ"},
+ {id:"crown",name:"ゴールドクラウン",price:20000,description:"高級コレクションアイテム"},
+ {id:"star",name:"スターオブジェ",price:50000,description:"最高級コレクションアイテム"}
+];
+
+function renderShop(){
+ const box=document.getElementById("shopItems");
+ if(!box)return;
+ box.innerHTML="";
+ items.forEach(item=>{
+  const owned=data.items.includes(item.id);
+  const div=document.createElement("div");
+  div.className="card";
+  const title=document.createElement("h3");
+  title.textContent=item.name;
+  const desc=document.createElement("p");
+  desc.textContent=item.description;
+  const price=document.createElement("p");
+  price.textContent="価格："+item.price.toLocaleString()+"G";
+  const button=document.createElement("button");
+  button.textContent=owned?"購入済み":"購入する";
+  button.disabled=owned;
+  button.onclick=()=>buyItem(item.id);
+  div.append(title,desc,price,button);
+  box.appendChild(div);
+ });
+}
+
+function buyItem(id){
+ const item=items.find(x=>x.id===id);
+ if(!item||data.items.includes(id))return;
+ if(data.money<item.price){
+  alert("所持金が足りません。");
+  return;
+ }
+ data.money-=item.price;
+ data.items.push(id);
+ record(item.name+"を購入");
+ save();
+}
+
+/* パチンコ */
 
 const canvas=document.getElementById("gameCanvas");
 const ctx=canvas.getContext("2d");
 
-let balls=[];
-let animationRunning=false;
+let ball=null;
+let animation=null;
+let pegs=[];
+let pockets=[0,1,2,3,4,5,6,7,8];
 
-function drawMachine(){
-
-ctx.clearRect(0,0,400,430);
-
-ctx.strokeStyle="#60769c";
-ctx.lineWidth=2;
-
-for(let x=35;x<390;x+=55){
-for(let y=80;y<330;y+=55){
-ctx.beginPath();
-ctx.arc(x,y,4,0,Math.PI*2);
-ctx.stroke();
+function createPegs(){
+ pegs=[];
+ for(let row=0;row<9;row++){
+  for(let col=0;col<8;col++){
+   const x=25+col*44+(row%2)*22;
+   const y=75+row*37;
+   if(x<345)pegs.push({x,y,r:4});
+  }
+ }
 }
+createPegs();
+
+function drawBoard(){
+ ctx.clearRect(0,0,360,460);
+ ctx.fillStyle="#101b30";
+ ctx.fillRect(0,0,360,460);
+
+ ctx.fillStyle="#f4cf69";
+ ctx.font="bold 15px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("GALAXY PACHINKO",180,27);
+
+ ctx.fillStyle="#dce5f5";
+ pegs.forEach(p=>{
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ ctx.strokeStyle="#d6ae48";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(10,45);
+ ctx.lineTo(10,430);
+ ctx.lineTo(350,430);
+ ctx.lineTo(350,45);
+ ctx.stroke();
+
+ for(let i=0;i<9;i++){
+  const x=i*40;
+  ctx.strokeStyle="#71809d";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(x,430);
+  ctx.lineTo(x,460);
+  ctx.stroke();
+  ctx.fillStyle="#f4cf69";
+  ctx.font="10px Arial";
+  ctx.fillText(String(i+1),x+20,450);
+ }
+
+ if(ball){
+  ctx.fillStyle="#f4cf69";
+  ctx.beginPath();
+  ctx.arc(ball.x,ball.y,7,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="#fff2bb";
+  ctx.stroke();
+ }
 }
 
-ctx.fillStyle="#c5a34a";
+drawBoard();
 
-for(let x=30;x<400;x+=85){
-ctx.fillRect(x,365,55,25);
-}
-
-balls.forEach(ball=>{
-
-ctx.beginPath();
-ctx.arc(ball.x,ball.y,6,0,Math.PI*2);
-ctx.fillStyle="#f1d77a";
-ctx.fill();
-
+document.getElementById("machine").addEventListener("change",()=>{
+ const costs={normal:500,high:800,premium:1200};
+ document.getElementById("pCost").textContent=costs[document.getElementById("machine").value]+" G";
 });
 
+function launchBall(){
+ if(ball)return;
+ const type=document.getElementById("machine").value;
+ const costs={normal:500,high:800,premium:1200};
+ const cost=costs[type];
+
+ if(data.money<cost){
+  document.getElementById("pResult").textContent="Gが足りません。";
+  return;
+ }
+
+ data.money-=cost;
+ data.plays++;
+ record("パチンコをプレイ");
+ ball={
+  x:180,
+  y:48,
+  vx:(Math.random()-.5)*2,
+  vy:1,
+  type,
+  time:0
+ };
+ document.getElementById("launch").disabled=true;
+ document.getElementById("pResult").textContent="玉が発射されました。";
+ save();
+ animateBall();
 }
 
-function animateBall(callback){
+function animateBall(){
+ if(!ball)return;
+ const b=ball;
+ b.time++;
 
-let ball={
-x:200,
-y:10,
-vx:(Math.random()-0.5)*5,
-vy:2
-};
+ b.vy+=0.13;
+ b.x+=b.vx;
+ b.y+=b.vy;
 
-balls=[ball];
+ // 左右の壁
+ if(b.x<18){b.x=18;b.vx=Math.abs(b.vx)*.8}
+ if(b.x>342){b.x=342;b.vx=-Math.abs(b.vx)*.8}
 
-let frame=0;
+ // 釘との衝突
+ for(const p of pegs){
+  const dx=b.x-p.x;
+  const dy=b.y-p.y;
+  const distance=Math.sqrt(dx*dx+dy*dy);
+  const minDistance=11;
+  if(distance<minDistance&&distance>0){
+   const nx=dx/distance;
+   const ny=dy/distance;
+   b.x=p.x+nx*minDistance;
+   b.y=p.y+ny*minDistance;
+   const dot=b.vx*nx+b.vy*ny;
+   if(dot<0){
+    b.vx-=1.65*dot*nx;
+    b.vy-=1.65*dot*ny;
+   }
+   b.vx+=(Math.random()-.5)*.7;
+  }
+ }
 
-function move(){
+ // 下部に到達
+ if(b.y>=425||b.time>900){
+  const pocket=Math.max(0,Math.min(8,Math.floor(b.x/40)));
+  finishBall(pocket,b.type);
+  return;
+ }
 
-frame++;
-
-ball.x+=ball.vx;
-ball.y+=ball.vy;
-
-ball.vy+=0.12;
-
-if(ball.x<10||ball.x>390){
-ball.vx*=-1;
+ drawBoard();
+ animation=requestAnimationFrame(animateBall);
 }
 
-if(ball.y>345){
-ball.y=345;
-ball.vy=-Math.random()*5;
-ball.vx+=(Math.random()-0.5)*3;
+function finishBall(pocket,type){
+ cancelAnimationFrame(animation);
+ ball=null;
+ drawBoard();
+
+ const normal=[0,300,500,1000,3000,1000,500,300,0];
+ const high=[0,500,1000,1500,3000,1500,1000,500,0];
+ const premium=[0,500,1000,3000,10000,3000,1000,500,0];
+ const rewards={normal,high,premium};
+ const reward=rewards[type][pocket];
+
+ addMoney(reward);
+ record("パチンコで"+reward+"G獲得");
+ document.getElementById("pResult").textContent=
+  "ポケット "+(pocket+1)+" 番！ "+reward.toLocaleString()+"G獲得！";
+ document.getElementById("launch").disabled=false;
+ save();
 }
 
-drawMachine();
+document.getElementById("launch").addEventListener("click",launchBall);
 
-if(frame<100){
-requestAnimationFrame(move);
-}else{
-balls=[];
-drawMachine();
-callback();
+/* スロット */
+
+const symbols=["777","STAR","BELL","CHERRY","BAR"];
+let spinning=false;
+let stopped=[true,true,true];
+let reelValues=["?","?","?"];
+let reelTimers=[];
+
+function randomSymbol(){
+ return symbols[Math.floor(Math.random()*symbols.length)];
 }
 
+function spinSlots(){
+ if(spinning)return;
+ if(data.money<100){
+  document.getElementById("sResult").textContent="Gが足りません。";
+  return;
+ }
+ data.money-=100;
+ data.plays++;
+ record("スロットをプレイ");
+ spinning=true;
+ stopped=[false,false,false];
+ reelValues=["?","?","?"];
+ document.getElementById("sResult").textContent="リールを止めてください。";
+ document.getElementById("spin").disabled=true;
+
+ for(let i=0;i<3;i++){
+  document.getElementById("stop"+i).disabled=false;
+  reelTimers[i]=setInterval(()=>{
+   if(!stopped[i]){
+    document.getElementById("reel"+i).textContent=randomSymbol();
+   }
+  },80);
+ }
+ save();
 }
 
-move();
+function stopReel(i){
+ if(!spinning||stopped[i])return;
+ stopped[i]=true;
+ clearInterval(reelTimers[i]);
+ reelValues[i]=randomSymbol();
+ document.getElementById("reel"+i).textContent=reelValues[i];
+ document.getElementById("stop"+i).disabled=true;
+
+ if(stopped.every(Boolean))finishSlots();
 }
 
-drawMachine();
+function finishSlots(){
+ spinning=false;
+ let reward=0;
+ const [a,b,c]=reelValues;
 
-// =====================
-// パチンコ
-// =====================
+ if(a==="777"&&b==="777"&&c==="777")reward=10000;
+ else if(a===b&&b===c){
+  if(a==="STAR")reward=3000;
+  else if(a==="BELL")reward=1500;
+  else if(a==="CHERRY")reward=1000;
+  else reward=500;
+ }else if(a===b||b===c||a===c){
+  reward=300;
+ }
 
-function playGame(){
-
-if(busy)return;
-
-let m=machines[machine];
-
-if(data.money<m.cost){
-document.getElementById("result").textContent=
-"所持金が足りません";
-return;
+ addMoney(reward);
+ record("スロットで"+reward+"G獲得");
+ document.getElementById("sResult").textContent=
+  reward>0?reward.toLocaleString()+"G獲得！":"残念！今回ははずれです。";
+ document.getElementById("spin").disabled=false;
+ save();
 }
 
-busy=true;
-
-document.getElementById("playButton").disabled=true;
-
-data.money-=m.cost;
-data.plays++;
-
-document.getElementById("result").textContent=
-"抽選中...";
-
-save();
-
-animateBall(()=>{
-
-let result=Math.random();
-let reward=0;
-let message="はずれ";
-
-if(result<m.prob*0.15){
-reward=m.reward;
-message="大当たり";
-data.wins++;
-}else if(result<m.prob){
-reward=Math.floor(m.reward*0.3);
-message="中当たり";
+document.getElementById("spin").addEventListener("click",spinSlots);
+for(let i=0;i<3;i++){
+ document.getElementById("stop"+i).addEventListener("click",()=>stopReel(i));
 }
 
-data.money+=reward;
-data.earned+=reward;
+/* 初期化 */
 
-data.history.unshift({
-name:m.name,
-reward:reward,
-message:message,
-date:new Date().toLocaleString("ja-JP")
-});
-
-data.history=data.history.slice(0,30);
-
-document.getElementById("result").textContent=
-message+"  "+moneyText(reward)+" G";
-
-document.getElementById("playButton").disabled=false;
-
-busy=false;
-
-save();
-
-});
-
+function resetGame(){
+ if(!confirm("本当にデータを初期化しますか？この操作は取り消せません。"))return;
+ localStorage.removeItem(SAVE_KEY);
+ data={...defaultData,history:[],items:[],workTimes:{}};
+ save();
+ alert("データを初期化しました。");
 }
 
-// =====================
-// 仕事
-// =====================
-
-const jobs={
-part:{name:"アルバイト",reward:1000},
-delivery:{name:"配達員",reward:2000},
-special:{name:"特別ミッション",reward:5000}
-};
-
-function work(type){
-
-let job=jobs[type];
-let now=Date.now();
-
-if(data.lastWork[type]&&
-now-data.lastWork[type]<10000){
-
-document.getElementById("workMessage").textContent=
-"この仕事は10秒後に再挑戦できます。";
-
-return;
-}
-
-data.lastWork[type]=now;
-
-data.money+=job.reward;
-data.earned+=job.reward;
-data.jobs++;
-
-document.getElementById("workMessage").textContent=
-job.name+"完了！ "+moneyText(job.reward)+" Gを獲得しました。";
-
-document.getElementById("news").textContent=
-job.name+"を完了しました。";
-
-save();
-
-}
-
-// =====================
-// 銀行
-// =====================
-
-function deposit(){
-
-let amount=Number(
-document.getElementById("depositAmount").value
-);
-
-if(!Number.isSafeInteger(amount)||amount<=0||
-amount>data.money){
-
-document.getElementById("bankMessage").textContent=
-"金額を確認してください。";
-
-return;
-}
-
-data.money-=amount;
-data.bank+=amount;
-
-document.getElementById("bankMessage").textContent=
-moneyText(amount)+" Gを預けました。";
-
-save();
-}
-
-function withdraw(){
-
-let amount=Number(
-document.getElementById("withdrawAmount").value
-);
-
-if(!Number.isSafeInteger(amount)||amount<=0||
-amount>data.bank){
-
-document.getElementById("bankMessage").textContent=
-"金額を確認してください。";
-
-return;
-}
-
-data.bank-=amount;
-data.money+=amount;
-
-document.getElementById("bankMessage").textContent=
-moneyText(amount)+" Gを引き出しました。";
-
-save();
-}
-
-// =====================
-// ショップ
-// =====================
-
-function renderShop(){
-
-let html="";
-
-items.forEach(item=>{
-
-let owned=data.inventory.includes(item.name);
-
-html+=`
-<div class="card">
-<h3>${item.name}</h3>
-<p>価格：${moneyText(item.price)} G</p>
-<button class="action"
-onclick="buyItem('${item.name}')"
-${owned?"disabled":""}>
-${owned?"購入済み":"購入する"}
-</button>
-</div>
-`;
-
-});
-
-document.getElementById("shopItems").innerHTML=html;
-}
-
-function buyItem(name){
-
-let item=items.find(i=>i.name===name);
-
-if(!item||data.inventory.includes(name))return;
-
-if(data.money<item.price){
-alert("所持金が足りません。");
-return;
-}
-
-data.money-=item.price;
-data.inventory.push(name);
-
-save();
-
-}
-
-// =====================
-// 履歴
-// =====================
-
-function renderHistory(){
-
-let html="";
-
-data.history.forEach(h=>{
-
-html+=`
-<div class="log">
-${h.date}<br>
-${h.name}：${h.message}<br>
-獲得：${moneyText(h.reward)} G
-</div>
-`;
-
-});
-
-document.getElementById("history").innerHTML=
-html||"履歴はありません。";
-
-}
-
-// =====================
-// 初期化
-// =====================
-
-update();
-
+updateUI();
 </script>
-
 </body>
 </html>
